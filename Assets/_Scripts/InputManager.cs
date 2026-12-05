@@ -30,12 +30,14 @@
 using Google.XR.Cardboard;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
 // Lets the user choose a key or controller button as the "action button", saves that choice
 // between sessions, and recenters the view when the button is pressed.
 public class InputManager : MonoBehaviour
 {
+    static bool registered = false;
     // Start is called before the first frame update
     void Start()
     {
@@ -68,12 +70,16 @@ public class InputManager : MonoBehaviour
         if (Input.GetKeyDown((KeyCode)PlayerPrefs.GetInt("Action Button")))
         {
             Debug.Log("Action Performed");
+#if !UNITY_EDITOR
             Api.Recenter();
+#endif
         }
     }
 
     private static void RegisterActionButton()
     {
+        if (registered)
+            return;
         if (Input.anyKeyDown)
         {
             foreach (KeyCode keyCode in System.Enum.GetValues(typeof(KeyCode)))
@@ -82,6 +88,7 @@ public class InputManager : MonoBehaviour
                 {
                     Debug.Log(keyCode);
                     PlayerPrefs.SetInt("Action Button", (int)keyCode);
+                    registered = true;
                 }
             }
         }
