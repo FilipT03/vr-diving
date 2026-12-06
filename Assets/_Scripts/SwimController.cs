@@ -26,7 +26,7 @@ public class SwimController : MonoBehaviour
     {
         if (Input.anyKey)
         {
-            print("CLICK");
+            //print("CLICK");
             rb.AddForce(swimSpeed * Time.fixedDeltaTime * mainCamera.transform.forward, ForceMode.Acceleration);
         }
     }

@@ -29,29 +29,31 @@
 
 using UnityEngine;
 
-// Editor-only mouse look for testing VR scenes without a headset.
-// Moving the mouse rotates the camera like head movement. Has no effect in builds,
-// where the Cardboard SDK rotates the camera using the phone's sensors.
-public class CameraController : MonoBehaviour
+namespace TemplateScripts
 {
-    [SerializeField] private float sensitivity = 3.0f;
 
-    // Start is called before the first frame update
-    void Start()
+    // Keeps a world-space UI element readable by rotating it to match the main camera's
+    // orientation every frame, so it always appears flat-on to the viewer.
+    public class Billboard : MonoBehaviour
     {
+        private Camera mainCamera;
 
-    }
+        // Start is called before the first frame update
+        private void Start()
+        {
+            mainCamera = Camera.main;
+        }
 
-    // Update is called once per frame
-    void Update()
-    {
-#if UNITY_EDITOR
-        float mouseX = Input.GetAxis("Mouse X");
-        float mouseY = Input.GetAxis("Mouse Y");
+        // Update is called once per frame
+        private void Update()
+        {
 
-        // Negative mouseY is used because moving the mouse up gives a positive Y value,
-        // but rotating the camera up requires a negative rotation around the X axis.
-        transform.eulerAngles += new Vector3(-mouseY * sensitivity, mouseX * sensitivity, 0f);
-#endif
+        }
+
+        private void LateUpdate()
+        {
+            Quaternion rotation = mainCamera.transform.rotation;
+            transform.LookAt(transform.position + rotation * Vector3.forward, rotation * Vector3.up);
+        }
     }
 }
