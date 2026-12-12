@@ -52,7 +52,6 @@ namespace TemplateScripts
 
         private void LateUpdate()
         {
-            print("test");
             Quaternion rotation = mainCamera.transform.rotation;
             transform.LookAt(transform.position + rotation * Vector3.forward, rotation * Vector3.up);
         }

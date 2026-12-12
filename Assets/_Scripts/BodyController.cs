@@ -9,6 +9,7 @@ public class BodyController : MonoBehaviour
 
     [Header("Parameters")]
     [SerializeField] private float angleThreshold;
+    [SerializeField] private float maxAngle;
     [SerializeField] private float degreesPerSecond;
 
     private enum BodyState
@@ -16,6 +17,7 @@ public class BodyController : MonoBehaviour
         Floating,
         Diving,
         Rotating,
+        RotatingInstant,
         Frozen
     }
     private BodyState state, oldState;
@@ -48,7 +50,10 @@ public class BodyController : MonoBehaviour
         float angleDif = GetAngleDifference();
         if (angleDif > angleThreshold)
         {
-            state = BodyState.Rotating;
+            if (angleDif > maxAngle)
+                state = BodyState.RotatingInstant;
+            else
+                state = BodyState.Rotating;
             return;
         }
         
@@ -62,9 +67,13 @@ public class BodyController : MonoBehaviour
                 SetBodyYawToCamera();
                 break;
             case BodyState.Rotating:
-                MoveBodyYawTowardsCamera();
+                MoveBodyYawTowardsCamera(degreesPerSecond);
                 if (GetAngleDifference() < 5.0f)
                     state = BodyState.Floating;
+                break;
+            case BodyState.RotatingInstant:
+                SnapToFOVEdge();
+                state = BodyState.Rotating;
                 break;
             default:
                 break;
@@ -78,10 +87,18 @@ public class BodyController : MonoBehaviour
         body.eulerAngles = eulerAngle;
     }
 
-    private void MoveBodyYawTowardsCamera()
+    private void MoveBodyYawTowardsCamera(float speed)
     {
         Vector3 eulerAngle = body.eulerAngles;
-        eulerAngle.y = Mathf.MoveTowardsAngle(eulerAngle.y, camera.transform.eulerAngles.y, degreesPerSecond * Time.deltaTime);
+        eulerAngle.y = Mathf.MoveTowardsAngle(eulerAngle.y, camera.transform.eulerAngles.y, speed * Time.deltaTime);
+        body.eulerAngles = eulerAngle;
+    }
+
+    private void SnapToFOVEdge()
+    {
+        Vector3 eulerAngle = body.eulerAngles;
+        float direction = Mathf.Sign(Mathf.DeltaAngle(camera.transform.eulerAngles.y, body.eulerAngles.y));
+        eulerAngle.y = camera.transform.eulerAngles.y + direction * maxAngle;
         body.eulerAngles = eulerAngle;
     }
 
