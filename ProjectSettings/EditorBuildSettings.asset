@@ -12,4 +12,5 @@ EditorBuildSettings:
     path: Assets/Samples/Google Cardboard XR Plugin for Unity/1.23.0/Hello Cardboard/Scenes/HelloCardboard.unity
     guid: 145a2a45d7bc746b19cb68410368bf96
   m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 504fefc5eb78a204989d8558b89e6913, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 7fd6ff59364e5a042a37f0f6dec46e07, type: 2}

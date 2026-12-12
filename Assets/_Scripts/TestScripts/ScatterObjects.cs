@@ -12,13 +12,13 @@ public class ScatterObjects : MonoBehaviour
     private void Awake()
     {
         BoxCollider bc = GetComponent<BoxCollider>();
-        print("bounds.extents" + bc.bounds.extents);
-        print("bounds.size" + bc.bounds.size);
-        print("min" + bc.bounds.min);
-        print("max" + bc.bounds.max);
-        print("center" + bc.bounds.center);
-        print("size" + bc.size);
-        print("bounds" + bc.bounds);
+        //print("bounds.extents" + bc.bounds.extents);
+        //print("bounds.size" + bc.bounds.size);
+        //print("min" + bc.bounds.min);
+        //print("max" + bc.bounds.max);
+        //print("center" + bc.bounds.center);
+        //print("size" + bc.size);
+        //print("bounds" + bc.bounds);
         if (bc == null) return;
         Transform prefabParent;
         if (parent != null)
