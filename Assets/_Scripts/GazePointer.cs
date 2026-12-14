@@ -17,7 +17,9 @@
 //-----------------------------------------------------------------------
 
 /**
- * Modified by Filip Tot, 12.12.2026: uses hit.collider instead of hit.transform
+ * Modified by Filip Tot: 
+ *   Uses hit.collider instead of hit.transform
+ *   Added dwelling, filling reticle circle and sending click messages
  */
 
 using UnityEngine;
@@ -47,6 +49,9 @@ public class GazePointer : MonoBehaviour
     /// </summary>
     public LayerMask ReticleInteractionLayerMask = 1 << _RETICLE_INTERACTION_DEFAULT_LAYER;
 
+    public LayerMask ClickableLayerMask;
+    public string ReclickableTag = "Reclickable";
+
     /// <summary>
     /// Default layer for interactive game objects.
     /// </summary>
@@ -73,7 +78,7 @@ public class GazePointer : MonoBehaviour
     /// <summary>
     /// Angle at which to expand the reticle when intersecting with an object (in degrees).
     /// </summary>
-    private const float _RETICLE_GROWTH_ANGLE = 1.5f;
+    private const float _RETICLE_GROWTH_ANGLE = 1.1f;
 
     /// <summary>
     /// Minimum distance between the camera and the reticle (in meters).
@@ -130,6 +135,12 @@ public class GazePointer : MonoBehaviour
     /// </summary>
     private float _reticleOuterDiameter;
 
+    [SerializeField] private float dwellDuration;
+    public float DwellDuration { get => dwellDuration; set => dwellDuration = value; }
+    private float _gazeTime;
+    private bool _activated;
+    LayerMask _castMask;
+
     /// <summary>
     /// Start is called before the first frame update.
     /// </summary>
@@ -139,6 +150,7 @@ public class GazePointer : MonoBehaviour
         rendererComponent.sortingOrder = ReticleSortingOrder;
 
         _reticleMaterial = rendererComponent.material;
+        _castMask = Physics.AllLayers ^ LayerMask.GetMask("Ignore Raycast");
 
         CreateMesh();
     }
@@ -151,43 +163,53 @@ public class GazePointer : MonoBehaviour
         // Casts ray towards camera's forward direction, to detect if a GameObject is being gazed
         // at.
         RaycastHit hit;
-        if (Physics.Raycast(transform.position, transform.forward, out hit, _RETICLE_MAX_DISTANCE))
+        if (Physics.Raycast(transform.position, transform.forward, out hit, _RETICLE_MAX_DISTANCE, _castMask))
         {
             // GameObject detected in front of the camera.
             if (_gazedAtObject != hit.collider.gameObject)
             {
                 // New GameObject.
-                if (IsInteractive(_gazedAtObject))
+                if (IsGazeable(_gazedAtObject))
                 {
                     _gazedAtObject?.SendMessage("OnPointerExit");
                 }
 
                 _gazedAtObject = hit.collider.gameObject;
 
-                if (IsInteractive(_gazedAtObject))
+                if (IsGazeable(_gazedAtObject))
                 {
                     _gazedAtObject.SendMessage("OnPointerEnter");
                 }
+
+                ResetDwell();
+                if (IsClickable(_gazedAtObject))
+                    UpdateDwell(_gazedAtObject);
+            }
+            else
+            {
+                if (IsClickable(_gazedAtObject))
+                    UpdateDwell(_gazedAtObject);
             }
 
-            SetParams(hit.distance, IsInteractive(_gazedAtObject));
+            SetParams(hit.distance, IsGazeable(_gazedAtObject));
         }
         else
         {
             // No GameObject detected in front of the camera.
-            if (IsInteractive(_gazedAtObject))
+            if (IsGazeable(_gazedAtObject))
             {
                 _gazedAtObject?.SendMessage("OnPointerExit");
             }
 
             _gazedAtObject = null;
             ResetParams();
+            ResetDwell();
         }
 
         // Checks for screen touches.
         if (Google.XR.Cardboard.Api.IsTriggerPressed)
         {
-            if (IsInteractive(_gazedAtObject))
+            if (IsGazeable(_gazedAtObject))
             {
                 _gazedAtObject?.SendMessage("OnPointerClick");
             }
@@ -328,5 +350,41 @@ public class GazePointer : MonoBehaviour
     private bool IsInteractive(GameObject gameObject)
     {
         return (1 << gameObject?.layer & ReticleInteractionLayerMask) != 0;
+    }
+
+    private bool IsClickable(GameObject gameObject)
+    {
+        return (1 << gameObject?.layer & ClickableLayerMask) != 0;
+    }
+
+    private bool IsReclickable(GameObject gameObject)
+        => gameObject.CompareTag(ReclickableTag);
+
+    private bool IsGazeable(GameObject gameObject)
+        => IsInteractive(gameObject) || IsClickable(gameObject);
+    
+
+
+    private void UpdateDwell(GameObject target)
+    {
+        if (_activated) return;
+        _gazeTime += Time.unscaledDeltaTime;
+        float fill = Mathf.Clamp01(_gazeTime / dwellDuration);
+        _reticleMaterial.SetFloat("_FillAmount", fill);
+
+        if (fill >= 1f)
+        {
+            target.SendMessage("OnPointerClick", SendMessageOptions.DontRequireReceiver);
+            _activated = true;
+            if (IsReclickable(target))
+                ResetDwell();
+        }
+    }
+
+    private void ResetDwell()
+    {
+        _gazeTime = 0f;
+        _activated = false;
+        _reticleMaterial.SetFloat("_FillAmount", 0f);
     }
 }

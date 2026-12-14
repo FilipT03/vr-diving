@@ -90,7 +90,7 @@ public class BodyController : MonoBehaviour
     private void MoveBodyYawTowardsCamera(float speed)
     {
         Vector3 eulerAngle = body.eulerAngles;
-        eulerAngle.y = Mathf.MoveTowardsAngle(eulerAngle.y, camera.transform.eulerAngles.y, speed * Time.deltaTime);
+        eulerAngle.y = Mathf.MoveTowardsAngle(eulerAngle.y, camera.transform.eulerAngles.y, speed * Time.unscaledDeltaTime);
         body.eulerAngles = eulerAngle;
     }
 

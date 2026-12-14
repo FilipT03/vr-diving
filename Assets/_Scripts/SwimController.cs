@@ -6,16 +6,25 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class SwimController : Singleton<SwimController>
 {
-    [SerializeField]
-    private float swimSpeed;
+    [SerializeField] private float swimSpeed;
+    [SerializeField] private float turnSpeedModifier = 40f;
+    [SerializeField] private float swimDeadzone = 0.1f;
+    [SerializeField] private float turnDeadzone = 0.2f;
+    [SerializeField] private Transform yawPivot;
 
     private Rigidbody rb;
     private Camera mainCamera;
-    private bool swimming;
+    private bool swimming, snapArmed;
+    private InputAction swimAction, turnAction;
 
     public bool IsSwimming { get { return swimming; } }
 
-    private InputAction swimAction;
+    private bool snapTurning = true;
+    public bool SnapTurning { get { return snapTurning; } set { snapTurning = value; } }
+    private float turningStep = 30;
+    public float TurningStep { get { return turningStep; } set { turningStep = value; } }
+    private float turningSpeed = 1;
+    public float TurningSpeed { get { return turningSpeed; } set { turningSpeed = value; } }
 
     protected override void Awake()
     {
@@ -23,6 +32,7 @@ public class SwimController : Singleton<SwimController>
         rb = GetComponent<Rigidbody>();
         Cursor.lockState = CursorLockMode.Locked;
         swimAction = InputSystem.actions.FindAction("Action");
+        turnAction = InputSystem.actions.FindAction("Turn");
     }
 
     private void Start()
@@ -37,10 +47,38 @@ public class SwimController : Singleton<SwimController>
 
     private void FixedUpdate()
     {
+        HandleSwim();
+        HandleTurning();
+    }
 
-        if (swimAction.ReadValue<float>() >= 0.5f)
+    private void HandleSwim()
+    {
+        float swimValue = swimAction.ReadValue<float>();
+        swimValue = Mathf.InverseLerp(swimDeadzone, 1f, swimValue);
+        float force = swimSpeed * (swimValue * swimValue);
+        rb.AddForce(force * mainCamera.transform.forward, ForceMode.Acceleration);
+    }
+
+    private void HandleTurning()
+    {
+        float x = turnAction.ReadValue<Vector2>().x;
+
+        if (snapTurning)
         {
-            rb.AddForce(swimSpeed * Time.fixedDeltaTime * mainCamera.transform.forward, ForceMode.Acceleration);
+            // Input was below 0.3, allow another turn
+            if (!snapArmed && Mathf.Abs(x) < 0.3f) snapArmed = true;
+            if (snapArmed && Mathf.Abs(x) > 0.7f)
+            {
+                Turn(Mathf.Sign(x) * turningStep);
+                snapArmed = false;
+            }
+        }
+        else if (Mathf.Abs(x) > turnDeadzone)
+        {
+            Turn(x * turningSpeed * turnSpeedModifier * Time.deltaTime);
         }
     }
+
+    private void Turn(float degrees)
+        => yawPivot.Rotate(Vector3.up, degrees);
 }

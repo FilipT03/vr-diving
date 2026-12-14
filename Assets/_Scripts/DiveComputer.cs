@@ -1,64 +1,36 @@
-using System.Collections;
+using System;
+using System.Globalization;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class DiveComputer : Singleton<DiveComputer>
+public class DiveComputer : MonoBehaviour
 {
-    public bool IsLookingAtComputer { get; private set; }
-    [SerializeField] private float slowdownDuration = 1.0f;
+    [Header("UI Elements")]
+    [SerializeField] private TextMeshProUGUI depthText;
+    [SerializeField] private TextMeshProUGUI timeText;
+    [SerializeField] private TextMeshProUGUI goalText;
 
-    private Coroutine changeSpeedCoroutine;
+    [Header("References")]
+    [SerializeField] private Transform depthReferenceTransform;
+    [Tooltip("What water depth should the start position represent.")]
+    [SerializeField] private float startDepth;
 
-    public void OnPointerEnter()
+
+    private float startYPosition;
+
+    private void Awake()
     {
-        IsLookingAtComputer = true;
-        if (changeSpeedCoroutine != null)
-            StopCoroutine(changeSpeedCoroutine);
-        changeSpeedCoroutine = StartCoroutine(nameof(Slowdown), slowdownDuration);
+        startYPosition = depthReferenceTransform.position.y;
     }
 
-    public void OnPointerExit()
+    private void Update()
     {
-        IsLookingAtComputer = false;
-        if (changeSpeedCoroutine != null)
-            StopCoroutine(changeSpeedCoroutine);
-        changeSpeedCoroutine = StartCoroutine(nameof(SpeedUp), slowdownDuration);
-    }
+        float depth = startDepth + depthReferenceTransform.position.y - startYPosition;
+        depthText.text = depth.ToString("F1", CultureInfo.InvariantCulture) + "m";
 
-    private IEnumerator Slowdown(float duration)
-    {
-        float startProgress = Mathf.Pow(1f - Time.timeScale, 2f);
-        float elapsed = 0f;
-        float remainingDuration = duration * (1f - startProgress);
-
-        while (elapsed < remainingDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-
-            float t = Mathf.Lerp(startProgress, 1f, elapsed / remainingDuration);
-            Time.timeScale = 1f - Mathf.Sqrt(t);
-
-            yield return null;
-        }
-
-        Time.timeScale = 0f;
-    }
-
-    private IEnumerator SpeedUp(float duration)
-    {
-        float startProgress = Mathf.Pow(Time.timeScale, 0.5f);
-        float elapsed = 0f;
-        float remainingDuration = duration * (1f - startProgress);
-
-        while (elapsed < remainingDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-
-            float t = Mathf.Lerp(startProgress, 1f, elapsed / remainingDuration);
-            Time.timeScale = Mathf.Pow(t, 2f);
-
-            yield return null;
-        }
-
-        Time.timeScale = 1f;
+        float sceneSeconds = Time.timeSinceLevelLoad;
+        TimeSpan timeSpan = TimeSpan.FromSeconds(sceneSeconds);
+        timeText.text = timeSpan.ToString(@"hh\:mm\:ss");
     }
 }

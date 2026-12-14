@@ -11,4 +11,9 @@ public class TestGaze : MonoBehaviour
     {
         print($"{name}: pointer exit");
     }
+
+    public void OnPointerClick()
+    {
+        print($"{name}: pointer click");
+    }
 }

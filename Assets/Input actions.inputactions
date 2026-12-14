@@ -45,16 +45,6 @@
                     "interactions": "",
                     "initialStateCheck": true,
                     "priority": 0
-                },
-                {
-                    "name": "TestAkcija",
-                    "type": "Button",
-                    "id": "e6c18e1c-1547-4bf9-99df-5bbfe914ced3",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
                 }
             ],
             "bindings": [
@@ -76,17 +66,6 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Editor",
-                    "action": "Action",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "9a0a294e-3d14-4789-ae7a-7bdbd50cbd0c",
-                    "path": "<Gamepad>/buttonNorth",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
                     "action": "Action",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -132,17 +111,6 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "Turn",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "10c05bb9-c67c-412e-bd06-afcb122f1602",
-                    "path": "<Gamepad>/rightTrigger",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Touch;Gamepad;Editor",
-                    "action": "TestAkcija",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
