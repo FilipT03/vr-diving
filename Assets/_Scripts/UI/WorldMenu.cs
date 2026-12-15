@@ -10,7 +10,7 @@ public class WorldMenu : Singleton<WorldMenu>
     [SerializeField] private Transform canvasRoot;
     [SerializeField] private Transform body;
 
-    public bool InMenu { get; private set; }
+    public bool InMenu { get; set; }
     private InputAction action;
 
     protected override void Awake()
@@ -24,6 +24,7 @@ public class WorldMenu : Singleton<WorldMenu>
 
     private void OnMenuPerformed(InputAction.CallbackContext context)
     {
+        if (!enabled) return;
         if (context.ReadValue<float>() < 0.5f)
             return;
         if (InMenu)
@@ -34,6 +35,7 @@ public class WorldMenu : Singleton<WorldMenu>
 
     public void OpenMenu()
     {
+        if (!enabled) return;
         GazeSlowdown.Instance.ActivateSlowdown();
         // Rotate Canvas to face the player
         Vector3 euler = canvasRoot.rotation.eulerAngles;
@@ -46,6 +48,7 @@ public class WorldMenu : Singleton<WorldMenu>
 
     public void CloseMenu()
     {
+        if (!enabled) return;
         menuRoot.SetActive(false);
         InMenu = false;
         GazeSlowdown.Instance.ResetSlowdown();

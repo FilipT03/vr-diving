@@ -228,6 +228,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GazeButton
   highlight: 1
+  holdClickColor: 0
   highlightMode: 1
   normalColor: {r: 0, g: 0, b: 0, a: 0}
   hoverColor: {r: 0, g: 0, b: 0, a: 0.101960786}
@@ -241,6 +242,17 @@ MonoBehaviour:
   OnPointerClickEvent:
     m_PersistentCalls:
       m_Calls: []
+  OnToggle:
+    m_PersistentCalls:
+      m_Calls: []
+  isToggle: 0
+  spriteOn: {fileID: 0}
+  spriteOff: {fileID: 0}
+  isOn: 0
+  playSound: 1
+  hoverClip: {fileID: 8300000, guid: 814fd1d6217a3234a9b65d66d4e854b1, type: 3}
+  selectClip: {fileID: 8300000, guid: bbdc39e9309965840afb9f8f9f1bc8ca, type: 3}
+  volume: 0.4
 --- !u!65 &1393244915602883725
 BoxCollider:
   m_ObjectHideFlags: 0

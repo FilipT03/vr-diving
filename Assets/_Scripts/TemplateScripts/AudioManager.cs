@@ -30,67 +30,106 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using static Unity.VisualScripting.Member;
 
 namespace TemplateScripts
 {
     public class AudioManager : PersistentSingleton<AudioManager>
     {
-        [SerializeField] private AudioSource musicAudioSource;
-        [SerializeField] private AudioSource effectsAudioSource;
+        [SerializeField] private List<AudioSource> musicAudioSources;
+        [SerializeField] private List<AudioSource> effectsAudioSources;
+
+        private List<float> musicVolumeOverrides;
+        private List<float> effectsVolumeOverrides;
+
+        [HideInInspector] public float musicVolume, effectsVolume;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            musicVolumeOverrides = new List<float>();
+            foreach (AudioSource source in musicAudioSources)
+                musicVolumeOverrides.Add(source.volume);
+            effectsVolumeOverrides = new List<float>();
+            foreach (AudioSource source in effectsAudioSources)
+                effectsVolumeOverrides.Add(source.volume);
+        }
 
         public void PlaySound(AudioClip audioClip)
         {
-            effectsAudioSource.PlayOneShot(audioClip);
+            effectsAudioSources[0].PlayOneShot(audioClip);
+        }
+
+        public void PlaySound(AudioClip audioClip, float pitchMin, float pitchMax)
+        {
+            float oldPitch = effectsAudioSources[0].pitch;
+            effectsAudioSources[0].pitch = Random.Range(pitchMin, pitchMax);
+            effectsAudioSources[0].PlayOneShot(audioClip);
+            effectsAudioSources[0].pitch = oldPitch;
         }
 
         public void PlaySound(AudioClip audioClip, float volume)
         {
-            effectsAudioSource.PlayOneShot(audioClip, volume);
+            effectsAudioSources[0].PlayOneShot(audioClip, volume);
         }
 
         public void PlayRandomSound(AudioClip[] audioClips)
         {
             int randomAudioClipIndex = Random.Range(0, audioClips.Length);
             AudioClip audioClip = audioClips[randomAudioClipIndex];
-            effectsAudioSource.PlayOneShot(audioClip);
+            effectsAudioSources[0].PlayOneShot(audioClip);
         }
 
         public void PlayRandomSound(AudioClip[] audioClips, float volume)
         {
             int randomAudioClipIndex = Random.Range(0, audioClips.Length);
             AudioClip audioClip = audioClips[randomAudioClipIndex];
-            effectsAudioSource.PlayOneShot(audioClip, volume);
+            effectsAudioSources[0].PlayOneShot(audioClip, volume);
         }
 
-        public void PlayMusic(AudioClip audioClip, float volume)
+        public void PlayMusic(AudioClip audioClip, float volume, int index)
         {
-            if (musicAudioSource.clip == audioClip)
+            if (musicAudioSources[index].clip == audioClip)
                 return;
 
-            musicAudioSource.Stop();
-            musicAudioSource.clip = audioClip;
-            musicAudioSource.volume = volume;
-            musicAudioSource.Play();
+            musicAudioSources[index].Stop();
+            musicAudioSources[index].clip = audioClip;
+            musicAudioSources[index].volume = volume;
+            musicAudioSources[index].Play();
         }
 
-        public void PauseMusic()
+        public void PauseMusic(int index)
         {
-            musicAudioSource.Pause();
+            musicAudioSources[index].Pause();
         }
 
-        public void StopMusic()
+        public void StopMusic(int index)
         {
-            musicAudioSource.Stop();
+            musicAudioSources[index].Stop();
         }
 
         public void ToggleMusic()
         {
-            musicAudioSource.mute = !musicAudioSource.mute;
+            foreach (var source in musicAudioSources)
+                source.mute = !source.mute;
+        }
+
+        public void ToggleMusic(bool state)
+        {
+            foreach (var source in musicAudioSources)
+                source.mute = !state;
         }
 
         public void ToggleEffects()
         {
-            effectsAudioSource.mute = !effectsAudioSource.mute;
+            foreach (var source in effectsAudioSources)
+                source.mute = !source.mute;
+        }
+
+        public void ToggleEffects(bool state)
+        {
+            foreach (var source in effectsAudioSources)
+                source.mute = !state;
         }
 
         public void ChangeMasterVolume(float volume)
@@ -100,12 +139,18 @@ namespace TemplateScripts
 
         public void ChangeMusicVolume(float volume)
         {
-            musicAudioSource.volume = volume;
+            int i = 0;
+            foreach (var source in musicAudioSources)
+                source.volume = volume * musicVolumeOverrides[i++];
+            musicVolume = volume;
         }
 
         public void ChangeEffectsVolume(float volume)
         {
-            effectsAudioSource.volume = volume;
+            int i = 0;
+            foreach (var source in effectsAudioSources)
+                source.volume = volume * effectsVolumeOverrides[i++];
+            effectsVolume = volume;
         }
 
         public float CalculateVolumeByCollisionForce(float collisionForce, float forceThreshold)

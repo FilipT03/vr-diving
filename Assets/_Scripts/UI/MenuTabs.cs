@@ -5,6 +5,8 @@ public class MenuTabs : MonoBehaviour
 {
     [SerializeField] private List<GameObject> tabHolders;
     [SerializeField] private List<GazeButton> tabButtons;
+    [SerializeField] private bool noTabs = false;
+    [SerializeField] private bool noLoop = false;
     private int currentTab = 0;
     private Color startColor;
 
@@ -13,7 +15,8 @@ public class MenuTabs : MonoBehaviour
         foreach (var tab in tabHolders)
             tab.SetActive(false);
         tabHolders[0].SetActive(true);
-        tabButtons[0].ApplyHold();
+        if (!noTabs)
+            tabButtons[0].ApplyHold();
     }
 
     public void SwitchTab(int tab)
@@ -24,8 +27,11 @@ public class MenuTabs : MonoBehaviour
             return;
         tabHolders[currentTab].SetActive(false);
         tabHolders[tab].SetActive(true);
-        tabButtons[currentTab].ResetHold();
-        tabButtons[tab].ApplyHold();
+        if (!noTabs)
+        {
+            tabButtons[currentTab].ResetHold();
+            tabButtons[tab].ApplyHold();
+        }
         currentTab = tab;
     }
 
@@ -33,8 +39,15 @@ public class MenuTabs : MonoBehaviour
     {
         int newTab = currentTab + value;
         if (newTab < 0)
-            newTab += tabHolders.Count;
-        newTab %= tabHolders.Count;
+            if (noLoop)
+                newTab = 0;
+            else
+                newTab += tabHolders.Count;
+        if (newTab >= tabHolders.Count)
+            if (noLoop)
+                newTab = tabHolders.Count - 1;
+            else
+                newTab -= tabHolders.Count;
         SwitchTab(newTab);
     }
 }

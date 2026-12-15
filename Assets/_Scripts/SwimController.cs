@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TemplateScripts;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,6 +12,8 @@ public class SwimController : Singleton<SwimController>
     [SerializeField] private float swimDeadzone = 0.1f;
     [SerializeField] private float turnDeadzone = 0.2f;
     [SerializeField] private Transform yawPivot;
+    [SerializeField] private AudioSource swimSource;
+    [SerializeField] private float swimVolume = 0.6f;
 
     private Rigidbody rb;
     private Camera mainCamera;
@@ -42,7 +45,10 @@ public class SwimController : Singleton<SwimController>
 
     private void Update()
     {
-        swimming = swimAction.IsPressed();
+        float inputValue = swimAction.ReadValue<float>();
+        swimming = inputValue > swimDeadzone;
+        float lerped = Mathf.InverseLerp(swimDeadzone, 1f, inputValue);
+        swimSource.volume = lerped * AudioManager.Instance.effectsVolume * swimVolume;
     }
 
     private void FixedUpdate()

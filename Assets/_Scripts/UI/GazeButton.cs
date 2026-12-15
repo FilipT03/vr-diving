@@ -1,3 +1,4 @@
+using TemplateScripts;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -12,7 +13,6 @@ public class GazeButton : MonoBehaviour
         Asign
     }
 
-    
     [Header("Highlight")]
     [SerializeField] private bool highlight;
     [SerializeField] private bool holdClickColor;
@@ -35,12 +35,20 @@ public class GazeButton : MonoBehaviour
     [SerializeField] private Sprite spriteOn, spriteOff;
     [SerializeField] private bool isOn;
 
+    
+    [Header("Sound")]
+    [SerializeField] private bool playSound = true;
+    [SerializeField] private AudioClip hoverClip, selectClip;
+    [SerializeField] private float volume = 1;
+    
     public void OnPointerEnter()
     {
         OnPointerEnterEvent?.Invoke();
         if (highlight && !holdingColor)
             if (image != null)
                 image.color = ApplyColor(startColor, hoverColor);
+        if (playSound)
+            AudioManager.Instance.PlaySound(hoverClip, volume);
     }
 
     public void OnPointerExit()
@@ -63,16 +71,21 @@ public class GazeButton : MonoBehaviour
         }
         if (isToggle)
             SetState(!isOn);
+        if (playSound)
+            AudioManager.Instance.PlaySound(selectClip, volume);
     }
 
     private void Awake()
     {
-        Canvas.ForceUpdateCanvases();
-        var rect = ((RectTransform)transform).rect;
-        var box = GetComponent<BoxCollider>();
-        box.center = rect.center;
-        box.size = new Vector3(rect.width, rect.height, 10f);
-        box.isTrigger = true;
+        if (transform is RectTransform rectTransform)
+        {
+            Canvas.ForceUpdateCanvases();
+            var rect = ((RectTransform)transform).rect;
+            var box = GetComponent<BoxCollider>();
+            box.center = rect.center;
+            box.size = new Vector3(rect.width, rect.height, 10f);
+            box.isTrigger = true;
+        }
 
         if (!TryGetComponent<Image>(out image))
             highlight = false;

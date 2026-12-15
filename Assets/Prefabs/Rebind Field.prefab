@@ -126,6 +126,10 @@ MonoBehaviour:
   spriteOn: {fileID: 0}
   spriteOff: {fileID: 0}
   isOn: 0
+  playSound: 1
+  hoverClip: {fileID: 8300000, guid: 814fd1d6217a3234a9b65d66d4e854b1, type: 3}
+  selectClip: {fileID: 8300000, guid: bbdc39e9309965840afb9f8f9f1bc8ca, type: 3}
+  volume: 0.4
 --- !u!114 &1365700483034290781
 MonoBehaviour:
   m_ObjectHideFlags: 0

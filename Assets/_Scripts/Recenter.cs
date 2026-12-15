@@ -2,6 +2,7 @@ using Google.XR.Cardboard;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Recenter : Singleton<Recenter>
 {
@@ -10,6 +11,24 @@ public class Recenter : Singleton<Recenter>
     [SerializeField] private int recenterTime = 5;
 
     private float timer;
+    private InputAction recenterAction;
+
+    private void Awake()
+    {
+        recenterAction = InputSystem.actions.FindAction("Select");
+    }
+
+    private void OnEnable() => recenterAction.performed += RecenterInput;
+    private void OnDisable() => recenterAction.performed -= RecenterInput;
+
+    private void RecenterInput(InputAction.CallbackContext context)
+    {
+#if !UNITY_EDITOR
+        Api.Recenter();
+#else
+        print("Recentered");
+#endif
+    }
 
     public void StartRecenterTimer()
     {
@@ -20,17 +39,13 @@ public class Recenter : Singleton<Recenter>
     private IEnumerator TimerCoroutine()
     {
         timerHolder.SetActive(true);
-        print("a");
         timer = recenterTime;
-        print("b");
         while (timer > 0)
         {
-        print("c");
             yield return new WaitForSecondsRealtime(1.0f);
             timer--;
             timerText.text = timer.ToString("0");
         }
-        print("d");
 #if !UNITY_EDITOR
         Api.Recenter();
 #else

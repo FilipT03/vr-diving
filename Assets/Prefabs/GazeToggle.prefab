@@ -112,6 +112,10 @@ MonoBehaviour:
   spriteOn: {fileID: -1544916472158542848, guid: 36cd3b96b02e7e04da28bc87228f61ce, type: 3}
   spriteOff: {fileID: -6432898287285299378, guid: 22b31a1256a21f04682b181d53bff8fb, type: 3}
   isOn: 1
+  playSound: 1
+  hoverClip: {fileID: 8300000, guid: 814fd1d6217a3234a9b65d66d4e854b1, type: 3}
+  selectClip: {fileID: 8300000, guid: bbdc39e9309965840afb9f8f9f1bc8ca, type: 3}
+  volume: 0.4
 --- !u!65 &8452163700398823569
 BoxCollider:
   m_ObjectHideFlags: 0
